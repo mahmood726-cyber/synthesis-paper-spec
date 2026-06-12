@@ -1,0 +1,164 @@
+[
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/20",
+    "setSpec": [
+      "insight:ART",
+      "driver"
+    ],
+    "title": "MetaFlow: A Living, Hybrid Architecture for Real-Time Meta-Analysis of Antihypertensive Efficacy",
+    "creators": [
+      "Ahmad, Mahmood"
+    ],
+    "subjects": [
+      "Living Meta-analysis"
+    ],
+    "description": "Abstract: Traditional systematic reviews&nbsp; are often behind and cochrane reviews take years to publish. We developed MetaFlow, an html file capable of performing true real-time meta-regression of systolic blood pressure (SBP) reduction with cardiovascular outcomes.&nbsp;\nThe system employs a hybrid data intake architecture, which&nbsp; anchors a verified backbone of 23 landmark historical trials (e.g., SPRINT, ALLHAT, HYVET) with a living, multi-vector \"swarm\" of completed trials mined directly from the ClinicalTrials.gov API v2 via a secure proxy.\nThe Data processing is then offloaded to a Web Worker, which uses inverse-variance weighted OLS regression to estimate the log-linear dose-response relationship (w = 1/SE^2). Pooled effects are then calculated using a DerSimonian-Laird random-effects model to account for residual heterogeneity.\nIn a representative analysis done on 10/12/2025 (k=47, n=347,044), the engine demonstrated a&nbsp; log-linear association with a regression slope of beta approx -0.015, predicting a 14% relative risk reduction (RR 0.86) per 10 mmHg SBP decrement. This is set off by substantial residual heterogeneity (I^2 approx 50%) highlights the need for&nbsp; random-effects modeling. MetaFlow demonstrates that distributed, browser-based tools can automate high-rigor evidence synthesis into living, verifiable data artifacts.",
+    "publisher": "Greater Accra Regional Hospital, Ghana",
+    "date": "2026-06-12",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/20"
+    ],
+    "source": "Insight; Vol. 1 No. 1 (2025): Volume 1",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/20/204"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Mahmood Ahmad",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  },
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/22",
+    "setSpec": [
+      "insight:ART",
+      "driver"
+    ],
+    "title": "MetaFlow: A High-Performance Browser-Based Engine for Living Evidence Synthesis: Editorial",
+    "creators": [
+      "Ahmad, Mahmood",
+      "Midoune, Aya",
+      "Ahmad, Suleman"
+    ],
+    "subjects": [],
+    "description": "Abstract: Traditional systematic reviews are slow and static, not keeping up with the rapid pace of clinical trial reporting. While statistical packages like R and Stata and Revman are methodologically strong, they lack connectivity. We have developed &nbsp;MetaFlow, a client-side application that automates the retrieval &nbsp;of data from the ClinicalTrials.gov v2 API.\nDistinct from usual visualization dashboards, MetaFlow does advanced statistical computations entirely within the browser using multi-threaded Web Workers. The program uses the robust Improved Paule-Mandel (iPM-R) estimator for heterogeneity, Trial Sequential Analysis (TSA) with O'Brien-Fleming boundaries which is uses to monitor cumulative evidence, and GOSH plots for combinatorial outlier detection. In our run on 10/12/2025&nbsp; of lipid-lowering therapies, the system successfully synthesized data from nearly 200,000 participants, replicating known meta-regression coefficients with high precision.\nWe have used automated data mining with high level diagnostics (including contour-enhanced funnel plots and leave-one-out sensitivity analyses. MetaFlow takes away barriers to high-volume meta-analysis. This tool &nbsp;represents a shift toward &nbsp;continuously updated evidence synthesis which allows researchers to visualize the evidence in real-time.\n&nbsp;",
+    "publisher": "Greater Accra Regional Hospital, Ghana",
+    "date": "2026-06-12",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/22"
+    ],
+    "source": "Insight; Vol. 1 No. 1 (2025): Volume 1",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/22/207"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Mahmood Ahmad, Aya Midoune, Suleman Ahmad",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  },
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/24",
+    "setSpec": [
+      "insight:ART",
+      "driver"
+    ],
+    "title": "MetaFlow-HF: Editorial",
+    "creators": [
+      "Khan, Haris"
+    ],
+    "subjects": [],
+    "description": "MetaFlow-HF is an  application for Network Meta-Analysis of HFrEF trials which uses  live data from ClinicalTrials.gov and parses treatment arms into standardized nodes. The novel engine compares comparative efficacy using frequentist weighted least squares and Bayesian Monte Carlo approximations. The principal Component Analysis then maps trial features to quantify transportability. The interface renders network graphs, forest plots, and bias diagnostics, while a Markov model then simulates long-term health economic outcomes. This code is being shared for others to use for their own work to submit to this journal.",
+    "publisher": "Greater Accra Regional Hospital, Ghana",
+    "date": "2025-12-17",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/24"
+    ],
+    "source": "Insight; Vol. 1 No. 1 (2025): Volume 1",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/24/138"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Insight",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  },
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/25",
+    "setSpec": [
+      "insight:ART",
+      "driver"
+    ],
+    "title": "Metacert: A meta-analysis and HTA engine for Africa: Editorial",
+    "creators": [
+      "Khan, Haris"
+    ],
+    "subjects": [
+      "Meta-analysis"
+    ],
+    "description": "The TruthCert meta-analysis engine is a  rigorous  filter, using a suite of six statistical estimators—including Robust Variance Estimation. This checks  clinical data against small-study effects and heterogeneity. This does not rely  on simple significance but  uses  a twelve-point \"Threat Ledger\" for  evidentiary fragility. This then  automatically assigns a binding stability verdict (Stable, Moderate, Exposed, or Uncertain)  for all downstream decisions.This clinical verdict is then used for the economic analysis in S14-HTA+, which acts against against false precision. Under the protocol’s \"Refusal of Precision\" rule, the system suppresses definitive cost-effectiveness metrics (and adoption claims) if the evidence tier is low. The \"Africa-First\" principle ensures that the decision pathways prioritise resource protection over speculative modeling (which is often the case in other HTA) whenever data quality is compromised.",
+    "publisher": "Greater Accra Regional Hospital, Ghana",
+    "date": "2025-12-18",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/25"
+    ],
+    "source": "Insight; Vol. 1 No. 1 (2025): Volume 1",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/25/141"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Insight",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  },
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/110",
+    "setSpec": [
+      "insight:ART",
+      "driver"
+    ],
+    "title": "CT.gov Condition Hiddenness Map",
+    "creators": [
+      "Ahmad, Mahmood"
+    ],
+    "subjects": [],
+    "description": "When older closed interventional trials on ClinicalTrials.gov are grouped by condition, do some fields show up as quieter than others? We carried out a full-registry search of 249,507 older completed studies from a March 29, 2026 snapshot and organised them into dominant keyword-based families using registry condition strings. Our outcomes were two-year no-results rates, ghost-protocol rates, and results-and-publication visibility across common families. The biggest family was oncology, with 42,344 eligible older studies, making it the largest area of hidden evidence. Healthy-volunteer studies had the highest ghost-protocol rate at 63.5 percent, but gastrointestinal and metabolic areas were also obscured. Infectious-disease studies were more visible, with a 20.6 percent fully visible rate despite substantial non-reporting. Our classification is, however, keyword-based and single-label, so multi-topic trials can be compressed into one family and some records may remain in an ‘other’ bucket.",
+    "publisher": "Greater Accra Regional Hospital, Ghana",
+    "date": "2026-06-07",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/110"
+    ],
+    "source": "Insight; Vol. 1 No. 1 (2025): Volume 1",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/insight/article/view/110/129",
+      "https://synthesis-medicine.org/index.php/insight/article/view/110/176"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Mahmood Ahmad",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  }
+]

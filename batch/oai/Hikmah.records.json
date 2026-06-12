@@ -1,0 +1,35 @@
+[
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/113",
+    "setSpec": [
+      "Hikmah:ART",
+      "driver"
+    ],
+    "title": "CT.gov Industry Disclosure Gap",
+    "creators": [
+      "Ahmad, Mahmood"
+    ],
+    "subjects": [],
+    "description": "How large is the industry-specific disclosure gap inside ClinicalTrials.gov? Using the live ClinicalTrials.gov API and Python code shared on GitHub for reproducibility, we analysed a 29 March 2026 full-registry snapshot, focusing on 128,464 industry-linked studies and 87,296 closed interventional industry studies. We derived omission flags for missing results, missing actual enrollment, missing IPD statements, missing publication links, and missing detailed descriptions, keeping sponsor-level counts so rate-based and absolute backlog silence could be read together across firms globally. Among older closed interventional industry studies, 58.1 percent had no posted results, leaving 44,007 unresolved two-year no-results records in the industry bucket alone. The biggest backlogs sat with GlaxoSmithKline, AstraZeneca, Boehringer Ingelheim, Sanofi, and Pfizer, while several smaller sponsors exceeded 95 percent on the same rate metric. Industry records were also structurally sparse, with 63.2 percent lacking IPD statements, 66.6 percent lacking publication links, and 53.8 percent lacking detailed descriptions. These show registry-visible non-disclosure rather than legal breach.",
+    "publisher": "Hikmah",
+    "date": "2026-06-07",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion",
+      "Peer-reviewed Article"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/Hikmah/article/view/113"
+    ],
+    "source": "Hikmah; Vol. 1 No. 1 (2026)",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/Hikmah/article/view/113/135",
+      "https://synthesis-medicine.org/index.php/Hikmah/article/view/113/179"
+    ],
+    "rights": [
+      "Copyright (c) 2026 Mahmood Ahmad",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  }
+]

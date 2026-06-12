@@ -1,0 +1,9 @@
+# metapaper — runtime dependencies
+# The statistics engine (metapaper/stats.py) is pure-Python stdlib (no scipy/numpy).
+# Only the figure renderer and the PDF typesetter need third-party packages.
+
+matplotlib>=3.7      # figure rendering (Agg backend, 600-dpi PNG + vector PDF masters)
+reportlab>=4.0       # PDF typesetting (Platypus)
+
+# Tests
+pytest>=7.0

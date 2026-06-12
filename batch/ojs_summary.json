@@ -1,0 +1,43 @@
+{
+  "journal": {
+    "count": 78,
+    "theme_colours": [
+      "#054f16",
+      "#0a972a",
+      "#43e268",
+      "#ca1031"
+    ]
+  },
+  "insight": {
+    "count": 5,
+    "theme_colours": [
+      "#10beca",
+      "#0a818a",
+      "#ca1031"
+    ]
+  },
+  "gnosis": {
+    "count": 3,
+    "theme_colours": [
+      "#10beca",
+      "#0a818a",
+      "#ca1031"
+    ]
+  },
+  "sapience": {
+    "count": 1,
+    "theme_colours": [
+      "#10beca",
+      "#0a818a",
+      "#ca1031"
+    ]
+  },
+  "Hikmah": {
+    "count": 1,
+    "theme_colours": [
+      "#10beca",
+      "#0a818a",
+      "#ca1031"
+    ]
+  }
+}

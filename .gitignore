@@ -1,0 +1,22 @@
+# Build output (generated PDFs, figures, manifests, citation caches)
+output/
+batch/output/
+*.citations.json
+!examples/*.citations.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local session/progress notes (may contain local paths)
+PROGRESS.md

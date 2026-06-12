@@ -1,0 +1,103 @@
+[
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/19",
+    "setSpec": [
+      "gnosis:ART",
+      "driver"
+    ],
+    "title": "Pairwise Pro v2.2: Bridging the Gap Between GUI Simplicity and Code-Based Rigor in Meta-Analysis Software",
+    "creators": [
+      "Woo, Andrew",
+      "Ahmad, Suleman",
+      "Ahmad, Mahmood"
+    ],
+    "subjects": [
+      "Bayesian inference",
+      "Heterogeneity variance decomposition",
+      "R",
+      "Pairwise Pro"
+    ],
+    "description": "Abstract\nRevMan is a difficult to use program with missing functionality and an old style command line interface. Comprehensive Meta-Analysis (CMA) in comparison costs money and also has an old interface. Both of these do not have advanced statistical flexibility. Finally command-line environments like R (metafor),&nbsp; require coding expertise but are still the gold standard. Pairwise Pro v2.2 is a new type of living html file with no installs or external dependencies. By comparing it against established tools such as R, we have shown Pairwise Pro enables advanced Bayesian and cross-disciplinary analyses—capabilities usually that can only be done in R—within a zero-dependency, browser-based interface. It is as good as standard GUIs by offering Decision-Driven Meta-Analysis (DDMA) probabilities.\nIntroduction: This is the first of a new wave of meta-analysis tools that can take data and analyse it without external dependencies quickly and to high degree of accuracy. They can be opened up 20 years later and will give the same result.\nMethodological Comparison Standard GUIs use DerSimonian-Laird estimators and standard Wald confidence intervals but Pairwise Pro v2.2, validated against R’s metafor package, defaults to the more robust Restricted Maximum Likelihood (REML) estimator and Hartung-Knapp-Sidik-Jonkman (HKSJ) adjustments. This has been independently validated against Metafor. Many tools with large footprints lack native Bayesian capabilities. Pairwise Pro integrates a full MCMC sampler, allowing users to just using an html file generate posterior distributions and credible intervals. It will also give you R code to rerun this in R if you want.\nWe also have the Particle Data Group (PDG) scale factor from physics to handle variance inflation and Winner's Curse corrections from genomics. We use the binary \"significant/non-significant\" output of others with a DDMA framework, by giving the specific probability of clinical benefit and harm.\nConclusion: Pairwise Pro v2.2 offers the ability of R with the usability of RevMan. By allowing advanced metrics like heterogeneity variance decomposition and Bayesian inference, it represents a forward path for evidence synthesis. This will ensure that robust, decision-grade analysis is easy to use.",
+    "publisher": "Gnosis",
+    "date": "2025-12-10",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/19"
+    ],
+    "source": "Gnosis; Vol. 1 No. 2 (2025):  Pairwise Pro v2.2: Bridging the Gap Between GUI Simplicity and Code-Based Rigor in Meta-Analysis Software",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/19/22"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Gnosis"
+    ]
+  },
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/26",
+    "setSpec": [
+      "gnosis:ART",
+      "driver"
+    ],
+    "title": "GLP-1 CVOT Evidence Synthesis Engine",
+    "creators": [
+      "Ahmad, Mahmood",
+      "Imran, Yousuf"
+    ],
+    "subjects": [],
+    "description": "Extracting meta-analysis data from CG.gov represents a shift from static data visualization to active clinical decision support. Within our advanced  engine, data is processed through rigorous statistical guards. We use SUCRA scores to identify \"Category Leaders,\". The τ² thresholds trigger automated heterogeneity and by integrating Bayesian posterior probabilities with rule-based logic we classify molecules like Tirzepatide by their actual probability of superiority. This framework emulates target trials, by adjusting for population shifts identified in PCA geometry. This rules-based synthesis prevents the misinterpretation of noisy registry data with an \"Executive Intelligence\" text output that mirrors high-level health technology assessments. We take a pool of divergent trials converting them into a coherent evidence-based hierarchy for modern therapeutic guidelines.",
+    "publisher": "Gnosis",
+    "date": "2025-12-18",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/26"
+    ],
+    "source": "Gnosis; Vol. 1 No. 2 (2025):  Pairwise Pro v2.2: Bridging the Gap Between GUI Simplicity and Code-Based Rigor in Meta-Analysis Software",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/26/209"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Gnosis",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  },
+  {
+    "oai_id": "oai:ojs2.synthesis-medicine.org:article/111",
+    "setSpec": [
+      "gnosis:ART",
+      "driver"
+    ],
+    "title": "CT.gov Evidence Visibility Gap",
+    "creators": [
+      "Ahmad, Mahmood"
+    ],
+    "subjects": [],
+    "description": "When posted results and linked publications are read together for older interventional trials, how visible are they? We examined 249,507 closed interventional studies drawn from the full 578,109-study registry snapshot taken on 29 March 2026. Using the ClinicalTrials.gov API and a Python program, we sorted each study into one of four evidence states: results with a publication, results without, publication without results, or neither. We found that 42.7 percent showed neither posted results nor a linked publication, whereas only 13.7 percent showed both. Publication-only visibility was 30.0 percent, and sponsor classes differed significantly, with other-government worst at 49.1 percent ghost protocols while federal sponsors led on full visibility at 33.5 percent. Reading results tabs and linked papers together shows that older registry evidence is more often partially or wholly invisible than fully visible. This captures registry-visible evidence using internal publication links, not exhaustive external bibliographic matching.",
+    "publisher": "Gnosis",
+    "date": "2026-06-07",
+    "types": [
+      "info:eu-repo/semantics/article",
+      "info:eu-repo/semantics/publishedVersion"
+    ],
+    "identifiers": [
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/111"
+    ],
+    "source": "Gnosis; Vol. 1 No. 2 (2025):  Pairwise Pro v2.2: Bridging the Gap Between GUI Simplicity and Code-Based Rigor in Meta-Analysis Software",
+    "language": "eng",
+    "relations": [
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/111/131",
+      "https://synthesis-medicine.org/index.php/gnosis/article/view/111/177"
+    ],
+    "rights": [
+      "Copyright (c) 2025 Mahmood Ahmad",
+      "https://creativecommons.org/licenses/by/4.0"
+    ]
+  }
+]

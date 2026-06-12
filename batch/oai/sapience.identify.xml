@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://synthesis-medicine.org/lib/pkp/xml/oai2.xsl" ?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/
+		http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+	<responseDate>2026-06-12T11:07:40Z</responseDate>
+	<request verb="Identify">https://synthesis-medicine.org/index.php/sapience/oai</request>
+	<Identify>
+		<repositoryName>Sapience</repositoryName>
+		<baseURL>https://synthesis-medicine.org/index.php/sapience/oai</baseURL>
+		<protocolVersion>2.0</protocolVersion>
+		<adminEmail>mahmood.ahmad2@nhs.net</adminEmail>
+		<earliestDatestamp>2026-06-09T07:44:05Z</earliestDatestamp>
+		<deletedRecord>persistent</deletedRecord>
+		<granularity>YYYY-MM-DDThh:mm:ssZ</granularity>
+		<compression>gzip</compression>
+		<compression>deflate</compression>
+		<description>
+			<oai-identifier
+				xmlns="http://www.openarchives.org/OAI/2.0/oai-identifier"
+				xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+				xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai-identifier
+					http://www.openarchives.org/OAI/2.0/oai-identifier.xsd">
+				<scheme>oai</scheme>
+				<repositoryIdentifier>ojs2.synthesis-medicine.org</repositoryIdentifier>
+				<delimiter>:</delimiter>
+				<sampleIdentifier>oai:ojs2.synthesis-medicine.org:article/1</sampleIdentifier>
+			</oai-identifier>
+		</description>
+		<description>
+			<toolkit
+				xmlns="http://oai.dlib.vt.edu/OAI/metadata/toolkit"
+				xsi:schemaLocation="http://oai.dlib.vt.edu/OAI/metadata/toolkit
+					http://oai.dlib.vt.edu/OAI/metadata/toolkit.xsd">
+				<title>Open Journal Systems</title>
+				<author>
+					<name>Public Knowledge Project</name>
+					<email>pkp.contact@gmail.com</email>
+				</author>
+				<version>3.3.0.21</version>
+				<URL>http://pkp.sfu.ca/ojs/</URL>
+			</toolkit>
+		</description>
+	</Identify>
+</OAI-PMH>
