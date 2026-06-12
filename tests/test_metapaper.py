@@ -79,6 +79,66 @@ def test_navigator_prefers_published_effect_not_counts():
     assert nav["effect"] == 0.44
 
 
+# --- finerenone / rapidmeta-kit keyed-object, double-quoted shape ------------
+
+# Minimal fixture in the EXACT finerenone realData shape: keyed object,
+# double-quoted strings, leading-dot floats, with a nested allOutcomes that
+# reuses tE/cE for a secondary endpoint (must NOT leak into the top-level pool).
+FINERENONE_FIXTURE = (
+    'realData:{'
+    'NCT02540993:{name:"FIDELIO-DKD",pmid:"33264825",year:2020,'
+    'tE:367,tN:2833,cE:420,cN:2841,group:"CKD",publishedHR:.86,hrLCI:.75,hrUCI:.99,'
+    'rob:["low","low","some-concerns","low","low"],'
+    'allOutcomes:[{shortLabel:"EGFR",tE:504,cE:600,type:"PRIMARY",pubHR:.82}]},'
+    'NCT02545049:{name:"FIGARO-DKD",pmid:"34775784",year:2021,'
+    'tE:458,tN:3686,cE:519,cN:3666,group:"CKD",publishedHR:.87,hrLCI:.76,hrUCI:.98},'
+    'NCT04435626:{name:"FINEARTS-HF",pmid:"39225278",year:2024,'
+    'tE:624,tN:3003,cE:719,cN:2998,group:"Heart Failure",publishedHR:.84,hrLCI:.74,hrUCI:.95}'
+    '}'
+)
+
+
+def test_finerenone_shape_extracts_three_trials():
+    studies = extract.parse_studies(FINERENONE_FIXTURE)
+    assert len(studies) == 3                                   # exactly the 3 top-level trials
+    names = [s["name"] for s in studies]
+    assert names == ["FIDELIO-DKD", "FIGARO-DKD", "FINEARTS-HF"]
+    # leading-dot floats parsed; effect shape preferred (dashboard pools HR)
+    assert all(s["shape"] == "effect" for s in studies)
+    fidelio = studies[0]
+    assert fidelio["effect"] == 0.86 and fidelio["elci"] == 0.75 and fidelio["euci"] == 0.99
+    # nested allOutcomes (EGFR tE:504) must NOT have leaked into the top-level record
+    assert fidelio.get("tN") == 2833
+    assert "504" not in str(fidelio.values())
+    # double-quoted rob array parsed
+    assert fidelio["rob"] == ["low", "low", "some-concerns", "low", "low"]
+
+
+def test_finerenone_pooled_hr_passes_verification_gate():
+    studies = extract.parse_studies(FINERENONE_FIXTURE)
+    per, p = stats.meta_analyze(studies, "HR")
+    # dashboard-published pooled MACE HR 0.87 (95% CI 0.79-0.95); recompute ~0.856
+    assert p.est == pytest.approx(0.856, abs=0.02)
+    assert p.I2 == pytest.approx(0.0, abs=1.0)
+    claimed = {"est": 0.87, "lci": 0.79, "uci": 0.95}
+    vlog = stats.verify_against_dashboard(p, claimed)
+    assert not any("FAIL" in line for line in vlog)           # gate green
+
+
+@pytest.mark.skipif(
+    not os.path.exists("C:/Projects/rapidmeta-finerenone/FINERENONE_REVIEW.html"),
+    reason="real finerenone dashboard not present on this machine",
+)
+def test_real_finerenone_dashboard_extracts_three_trials():
+    b = extract.load_dashboard("C:/Projects/rapidmeta-finerenone",
+                               html_name="FINERENONE_REVIEW.html",
+                               claimed_from="protocol")
+    assert len(b["studies"]) == 3
+    assert {s["name"] for s in b["studies"]} == {"FIDELIO-DKD", "FIGARO-DKD", "FINEARTS-HF"}
+    _, p = stats.meta_analyze(b["studies"], "HR")
+    assert not any("FAIL" in line for line in stats.verify_against_dashboard(p, b["claimed"]))
+
+
 # --- estimator agreement -----------------------------------------------------
 
 def test_reml_equals_dl_when_homogeneous():

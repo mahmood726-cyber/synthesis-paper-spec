@@ -27,7 +27,8 @@ def _field_int(block: str, key: str):
 
 
 def _field_float(block: str, key: str):
-    m = re.search(rf"\b{key}:\s*(-?\d+(?:\.\d+)?)\b", block)
+    # Accept leading-dot JS floats (e.g. publishedHR:.86) as well as 0.86 / 86.
+    m = re.search(rf"\b{key}:\s*(-?(?:\d+\.?\d*|\.\d+))", block)
     return float(m.group(1)) if m else None
 
 
@@ -47,7 +48,23 @@ def parse_studies(html: str) -> list[dict]:
 
     A record is kept only if it is a real study (has a PMID *and* either valid
     counts or a valid effect+CI). UI/control entries are skipped.
+
+    The original RapidMeta export (JAK-RA, asthma) uses a flat JS array with
+    single-quoted string fields ("name: '...'"). The newer rapidmeta-kit /
+    finerenone export uses a *keyed object* ("realData:{NCT...:{name:\"...\"}}")
+    with DOUBLE-quoted string fields. When the single-quote scan finds nothing,
+    we fall through to the finerenone-shaped parser below. Both paths keep a
+    record only if it carries a real PMID + usable data -- the truth-first
+    verification gate downstream is identical for both.
     """
+    studies = parse_studies_single_quoted(html)
+    if studies:
+        return studies
+    return parse_studies_finerenone(html)
+
+
+def parse_studies_single_quoted(html: str) -> list[dict]:
+    """Original parser: flat array, single-quoted string fields (JAK-RA/asthma)."""
     studies = []
     # study objects begin "name: '...'" and carry a pmid -- scan each window
     starts = [m for m in re.finditer(r"name:\s*'([^']+)'", html)]
@@ -89,6 +106,90 @@ def parse_studies(html: str) -> list[dict]:
         rob = re.search(r"rob:\s*\[([^\]]*)\]", block)
         if rob:
             vals = re.findall(r"'([^']+)'", rob.group(1))
+            if vals:
+                rec["rob"] = vals
+
+        key = (name, pmid)
+        if key in seen:
+            continue
+        seen.add(key)
+        studies.append(rec)
+    return studies
+
+
+# Double-quoted helpers for the rapidmeta-kit / finerenone export. The original
+# helpers only match single-quoted string fields; ints/floats are quote-agnostic
+# but a real trial name like "FIDELIO-DKD" is double-quoted there.
+def _field_str_dq(block: str, key: str):
+    m = re.search(rf'\b{key}:\s*"([^"]*)"', block)
+    return m.group(1).strip() if m else ""
+
+
+def parse_studies_finerenone(html: str) -> list[dict]:
+    """Parser for the rapidmeta-kit / finerenone ``realData`` shape.
+
+    Shape: ``realData:{NCT02540993:{name:"FIDELIO-DKD",pmid:"33264825",year:2020,
+    tE:367,tN:2833,cE:420,cN:2841,publishedHR:.86,hrLCI:.75,hrUCI:.99,...}, ...}``
+
+    Differences from the single-quoted array:
+      * studies are a *keyed object* (``NCT...:{...}``), not a flat array;
+      * string fields are DOUBLE-quoted (``name:"...","pmid:"..."``);
+      * each top-level study carries BOTH a 2x2 (tE/tN/cE/cN) *and* the
+        published per-trial effect (publishedHR/hrLCI/hrUCI).
+
+    We anchor on the ``NCT\\d+:{name:"..."`` openers so we only ever read the
+    top-level trial objects -- never the nested ``allOutcomes`` entries (which
+    reuse tE/cE for secondary endpoints and would corrupt the pool). A record is
+    kept only with a real PMID + usable data; nothing is invented. The shape
+    classification (effect vs count) is identical to the single-quoted path, so
+    the downstream recompute-vs-published verification gate is unchanged.
+    """
+    studies = []
+    seen = set()
+    starts = list(re.finditer(r'(NCT\d+):\{name:"([^"]+)"', html))
+    for i, m in enumerate(starts):
+        nct, name = m.group(1), m.group(2)
+        # window ends at the next top-level NCT opener (keeps us out of nested
+        # allOutcomes / sibling objects)
+        end = starts[i + 1].start() if i + 1 < len(starts) else min(len(html), m.end() + 4000)
+        block = html[m.start():end]
+        # cut the window at the first nested allOutcomes array so secondary
+        # endpoints in this same trial can never leak into the top-level counts
+        ao = block.find("allOutcomes")
+        head = block if ao < 0 else block[:ao]
+
+        pmid = _field_str_dq(head, "pmid")
+        if not pmid:
+            continue  # not a real trial record
+
+        tE, tN = _field_int(head, "tE"), _field_int(head, "tN")
+        cE, cN = _field_int(head, "cE"), _field_int(head, "cN")
+        eff = _field_float(head, "publishedHR")
+        elci = _field_float(head, "hrLCI")
+        euci = _field_float(head, "hrUCI")
+
+        rec = {
+            "name": name, "pmid": pmid, "nct": nct,
+            "year": _field_int(head, "year"),
+            "group": _field_str_dq(head, "group"),
+        }
+        has_counts = None not in (tE, tN, cE, cN) and tN and cN
+        has_effect = None not in (eff, elci, euci) and eff and eff > 0 and elci > 0 and euci > eff
+
+        # Same precedence rule as the single-quoted path: prefer the published
+        # per-trial effect (what the dashboard actually pools for HR outcomes),
+        # fall back to the 2x2 counts only when no published effect is present.
+        if has_effect:
+            rec.update({"shape": "effect", "effect": eff, "elci": elci,
+                        "euci": euci, "tN": tN, "cN": cN})
+        elif has_counts:
+            rec.update({"shape": "count", "tE": tE, "tN": tN, "cE": cE, "cN": cN})
+        else:
+            continue  # no usable real data -> skip, never invent
+
+        rob = re.search(r'rob:\s*\[([^\]]*)\]', head)
+        if rob:
+            vals = re.findall(r'"([^"]+)"', rob.group(1))
             if vals:
                 rec["rob"] = vals
 
@@ -266,18 +367,43 @@ def format_citation(c: dict, pmid: str) -> str:
     return s
 
 
-def load_dashboard(repo_dir: str) -> dict:
-    """One-call extraction of a dashboard repo into a raw bundle."""
+def load_dashboard(repo_dir: str, html_name: str = "index.html",
+                   claimed_from: str | None = None) -> dict:
+    """One-call extraction of a dashboard repo into a raw bundle.
+
+    ``html_name`` selects which HTML file in the repo holds the embedded study
+    array. It defaults to ``index.html`` (the original RapidMeta export), but a
+    multi-review repo such as rapidmeta-finerenone keeps its poolable dataset in
+    a named review file (e.g. ``FINERENONE_REVIEW.html``) while ``index.html`` is
+    only a hub -- pass ``html_name="FINERENONE_REVIEW.html"`` there.
+
+    ``claimed_from`` chooses the source for the dashboard's PUBLISHED pooled
+    numbers used by the truth-first verification gate. By default we scrape the
+    README + DATA_SOURCES + protocol. For a portfolio README that lists MANY
+    products in one table (finerenone's README is one such), scraping it would
+    grab a neighbouring product's row; pass ``claimed_from="protocol"`` to read
+    the published value from this review's own E156 abstract only. This does NOT
+    relax the gate -- it just points it at the correct published number to check
+    against; the recompute is still fully independent of it.
+    """
     d = Path(repo_dir)
-    html = (d / "index.html").read_text(encoding="utf-8", errors="replace")
+    html = (d / html_name).read_text(encoding="utf-8", errors="replace")
     readme = (d / "README.md").read_text(encoding="utf-8", errors="replace") if (d / "README.md").exists() else ""
     data_src = (d / "DATA_SOURCES.md").read_text(encoding="utf-8", errors="replace") if (d / "DATA_SOURCES.md").exists() else ""
     protocol = (d / "E156-PROTOCOL.md").read_text(encoding="utf-8", errors="replace") if (d / "E156-PROTOCOL.md").exists() else ""
+
+    if claimed_from == "protocol":
+        claimed = parse_claimed(protocol)
+    elif claimed_from == "data_sources":
+        claimed = parse_claimed(data_src)
+    else:
+        claimed = parse_claimed(readme, data_src, protocol)
+
     return {
         "studies": parse_studies(html),
         "nct_map": parse_nct_map(html),
         "rob_domains": parse_rob_domains(html),
-        "claimed": parse_claimed(readme, data_src, protocol),
+        "claimed": claimed,
         "e156": parse_e156(protocol),
         "meta": parse_meta(readme, protocol),
         "readme": readme,

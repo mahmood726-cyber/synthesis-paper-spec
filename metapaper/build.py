@@ -27,18 +27,23 @@ YEAR = "2026"
 def build_from_dashboard(repo_dir, out_dir, *, authors_line="Mahmood Ahmad<super>1</super>",
                          affiliations=None, meta_lines=None, journal=DEFAULT_JOURNAL,
                          year=YEAR, title=None, keywords=None, headline=None,
-                         favours=None, strict=True):
+                         favours=None, strict=True, html_name="index.html",
+                         claimed_from=None, measure=None, slug=None):
     repo_dir = str(repo_dir)
-    slug = Path(repo_dir).name
+    slug = slug or Path(repo_dir).name
     out_dir = Path(out_dir)
     fig_dir = out_dir / "figures"
     out_dir.mkdir(parents=True, exist_ok=True)
     fig_dir.mkdir(parents=True, exist_ok=True)
 
-    bundle = extract.load_dashboard(repo_dir)
+    bundle = extract.load_dashboard(repo_dir, html_name=html_name,
+                                    claimed_from=claimed_from)
     studies = bundle["studies"]
     claimed = bundle["claimed"]
-    measure = claimed.get("measure", "OR")
+    # Effect measure: explicit caller value wins (the finerenone review pools by
+    # HR, which the portfolio README does not unambiguously state); otherwise
+    # fall back to what the docs declared, then OR.
+    measure = measure or claimed.get("measure", "OR")
 
     result = {"slug": slug, "out_dir": str(out_dir), "figures": {},
               "verification": [], "status": "ok", "text_only": False}
