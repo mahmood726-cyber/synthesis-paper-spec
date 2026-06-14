@@ -285,3 +285,68 @@ def test_dedupe_title_preserves_legitimate_titles():
     ]
     for t in keep:
         assert ojs._dedupe_title(t) == t
+
+# --- structured-abstract sectioning: clean section separation, no text loss --
+def _seg_words(segs):
+    import re
+    import html
+    out = []
+    for lbl, tx in segs:
+        for s in (lbl, tx):
+            s = html.unescape(s)
+            out += re.findall(r"[A-Za-z0-9]+", s.lower())
+    return out
+
+
+def test_parse_abstract_keeps_pre_label_text():
+    """A clause before the first label must NOT be dropped (regression: SID 5's
+    whole Background paragraph and SID 86's intro were being silently lost)."""
+    from metapaper import ojs
+    desc = ("Abstract:Background: First paragraph of real content here that must "
+            "survive. Methods: We did the thing carefully and in detail. "
+            "Conclusions: It worked as expected overall.")
+    segs, structured = ojs.parse_abstract(desc)
+    assert structured
+    labels = [l for l, _ in segs]
+    assert labels == ["Background", "Methods", "Conclusions"]
+    joined = " ".join(t for _, t in segs)
+    assert "First paragraph of real content" in joined        # nothing dropped
+    # every source word (minus the redundant leading 'Abstract' label) is present
+    src = _seg_words([("", desc.split(":", 1)[1])])
+    got = _seg_words(segs)
+    for w in set(src):
+        assert got.count(w) >= src.count(w), w
+
+
+def test_parse_abstract_strips_redundant_leading_abstract():
+    """The body must not open with a duplicated 'Abstract' word, including the
+    glued 'AbstractBackground:' form (regression: SID 6)."""
+    from metapaper import ojs
+    for desc in ("AbstractBackground: A glued opener. Methods: m. Results: r.",
+                 "Abstract\nC-STREAM is a method. It does things. And more things."):
+        segs, _ = ojs.parse_abstract(desc)
+        first = segs[0][1] if segs[0][0] == "" else segs[0][1]
+        assert not first.lower().startswith("abstract")
+    # but a genuine word that merely begins with 'Abstract...' is untouched
+    segs, _ = ojs.parse_abstract("Abstraction of the model is the key idea here.")
+    assert segs[0][1].startswith("Abstraction of the model")
+
+
+def test_parse_abstract_decodes_and_escapes_entities():
+    """HTML entities are decoded to real characters and re-escaped for the
+    typesetter so a stray < > & can never break or be swallowed."""
+    from metapaper import ojs
+    segs, _ = ojs.parse_abstract("Risk was &gt;70% and the ratio was &lt;1 &amp; stable.")
+    text = segs[0][1]
+    assert "&gt;" in text and "&lt;" in text and "&amp;" in text  # escaped for reportlab
+    # &nbsp; collapses to a normal space (no literal entity leaks into the body)
+    nbsp_text = ojs.parse_abstract("a&nbsp;b c.")[0][0][1]
+    assert "nbsp" not in nbsp_text and nbsp_text.startswith("a b")
+
+
+def test_parse_abstract_unstructured_unchanged():
+    """A plain abstract with no labels stays a single ('', text) segment."""
+    from metapaper import ojs
+    segs, structured = ojs.parse_abstract("A plain single-paragraph abstract with no "
+                                          "structural labels at all in the body text.")
+    assert not structured and len(segs) == 1 and segs[0][0] == ""

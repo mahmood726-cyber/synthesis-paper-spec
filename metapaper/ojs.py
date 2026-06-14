@@ -10,6 +10,7 @@ record's `source` and `rights`.
 """
 from __future__ import annotations
 
+import html
 import re
 
 # Per-journal identity, matched to the real site (synthesis-medicine.org).
@@ -139,27 +140,63 @@ def fmt_authors(creators):
     return ", ".join(names[:-1]) + " &amp; " + names[-1]
 
 
+# label, optionally trailing a parenthetical or "/word" qualifier, then a colon
+# (the only separator the records actually use), then whitespace. Examples this
+# must catch:  "Background:" · "Methods (1990-2022):" · "Results/Functionality:".
+_LABEL_RE = re.compile(
+    rf"(?<![A-Za-z])({ABS_LABELS})((?:\s*\([^)]*\)|/[A-Za-z]+)*)\s*[:：—–-]\s+")
+# a redundant leading "Abstract" heading word the body sometimes repeats, in any
+# of: "Abstract:" · "Abstract " · "Abstract\n" · "AbstractBackground:" (glued).
+_LEAD_ABSTRACT_RE = re.compile(
+    rf"^Abstract(?:\s*[:.—–-]\s*|\s+|(?=(?:{ABS_LABELS})))", re.I)
+
+
+def clean_html_text(s):
+    """Strip stray HTML tags and decode entities (&nbsp; &amp; &gt; &mdash; ...)
+    to real characters, then collapse whitespace. Returns plain Unicode text."""
+    s = re.sub(r"<[^>]+>", " ", s or "")
+    s = html.unescape(s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _mini_xml(s):
+    """Escape plain text for reportlab's mini-XML so a stray <, > or & in the
+    source can never break or be swallowed by the paragraph parser."""
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def parse_abstract(desc):
-    """Split a structured abstract into ordered (label, text) segments.
-    Returns (segments, is_structured). Unstructured -> one ('', text)."""
-    desc = re.sub(r"\s+", " ", desc or "").strip()
+    """Split a structured abstract into ordered (label, text) segments so each
+    section gets its own heading. Returns (segments, is_structured); an
+    unstructured abstract -> one ('', text). Truth-first: every word of the
+    source abstract is preserved -- any text before the first label is kept as a
+    leading ('', text) segment rather than dropped, and labels/qualifiers are
+    reproduced verbatim. Output text is mini-XML-escaped for the typesetter."""
+    desc = clean_html_text(desc)
     if not desc:
         return [], False
-    hits = list(re.finditer(rf"(?<![A-Za-z])({ABS_LABELS})\s*[:.—-]\s+", desc))
-    # keep only label hits that start a clause (avoid mid-sentence 'methods')
-    real = [h for h in hits if h.start() == 0 or desc[h.start() - 1] in ".;) "]
+    # drop a single redundant leading "Abstract" label the body restates
+    desc = _LEAD_ABSTRACT_RE.sub("", desc, count=1).strip()
+    if not desc:
+        return [], False
+    hits = list(_LABEL_RE.finditer(desc))
+    # keep only label hits that start a clause (avoid a mid-sentence 'methods')
+    real = [h for h in hits if h.start() == 0 or desc[h.start() - 1] in ".;:) "]
     if len(real) >= 2:
         segs = []
+        lead = desc[:real[0].start()].strip(" .;:")
+        if lead:                                    # never drop pre-label text
+            segs.append(("", _mini_xml(lead)))
         for i, h in enumerate(real):
-            label = re.sub(r"s$", "", h.group(1)) if h.group(1).endswith("s") and \
-                h.group(1) not in ("Methods", "Data sources") else h.group(1)
+            label = (h.group(1) + (h.group(2) or "")).strip()
             start = h.end()
             end = real[i + 1].start() if i + 1 < len(real) else len(desc)
             text = desc[start:end].strip(" .;")
             if text:
-                segs.append((h.group(1).strip(), text))
-        return segs, True
-    return [("", desc)], False
+                segs.append((_mini_xml(label), _mini_xml(text)))
+        if len(segs) >= 2:
+            return segs, True
+    return [("", _mini_xml(desc))], False
 
 
 def _paras(text):
