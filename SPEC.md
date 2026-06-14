@@ -321,9 +321,9 @@ honestly lists what was generated *and* what was skipped and why.
 - **Participant N cross-check:** if the narrative's stated participant total does
   not equal the sum of the analysed arms, the build emits a visible `[WARN]`,
   records the discrepancy in the result, and **uses the verifiable arm-sum** in
-  the PDF — not the narrative figure. (In the JAK-RA sample the narrative says
-  "2,228 analysed participants" but the four arms sum to **2,728**; the PDF uses
-  2,728 and logs the discrepancy.)
+  the PDF — not the narrative figure. (The JAK-RA sample narrative originally said
+  "2,228 analysed participants" while the four arms sum to **2,728**; that typo has
+  since been corrected to 2,728 at source, the value the PDF already used.)
 - The OJS batch (`batch/build_all.py`) flags records with no abstract, no authors,
   or an external resource link that is *not* a parseable per-study dataset — and
   refuses to fabricate figures for them.

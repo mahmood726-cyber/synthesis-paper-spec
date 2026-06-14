@@ -46,16 +46,65 @@ def _esc(t):
     return (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def _norm_clause(s):
+    return re.sub(r"\s+", " ", s or "").strip().lower().rstrip(".")
+
+
+def _title_variant(a, b):
+    """True if two colon-clauses are the same clause restated — exact, one's
+    word-set a subset of the other's (the OJS 'drop Among Priority Populations'
+    abbreviation), or a long shared prefix + shared tail (the 'AGYW' shortening).
+    Used only to recognise a duplicated-subtitle data-entry artefact."""
+    na, nb = _norm_clause(a), _norm_clause(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    wa, wb = set(na.split()), set(nb.split())
+    if wa and wb and (wa <= wb or wb <= wa) and \
+            min(len(wa), len(wb)) / max(len(wa), len(wb)) >= 0.55:
+        return True
+    pre = 0
+    for x, y in zip(na, nb):
+        if x == y:
+            pre += 1
+        else:
+            break
+    return pre >= 15 and (na.endswith(nb[-12:]) or nb.endswith(na[-12:]))
+
+
 def _dedupe_title(t):
-    """Collapse an OJS data-entry artefact where a subtitle is repeated verbatim."""
+    """Collapse OJS data-entry artefacts where the title field and the subtitle
+    field were concatenated and the subtitle restates the title (so the live
+    page/PDF shows the title twice). Three forms are handled:
+      * adjacent verbatim repeat  "...: X: X"        -> "...: X"
+      * exact half-repeat         "A: B: A: B"        -> "A: B"
+      * restated/abbreviated tail "A: B: A': B'" or
+                                  "A: B: A'; B"        -> "A: B"
+    A legitimate multi-part title (no recurring subtitle clause) is untouched."""
     t = re.sub(r"\s+", " ", t).strip()
-    # ": X ... : X"  ->  ": X"
     parts = [p.strip() for p in t.split(":")]
+    parts = [p for p in parts if p]                 # drop empty parts ("(2025)::  ")
+    # 1) collapse adjacent verbatim duplicates
     out = []
     for p in parts:
-        if p and (not out or p.lower() != out[-1].lower()):
+        if not out or p.lower() != out[-1].lower():
             out.append(p)
-    return ": ".join(out).strip(": ").strip()
+    parts = out
+    n = len(parts)
+    # 2) exact/variant half-repeat: second half restates the first half
+    if n >= 2 and n % 2 == 0:
+        h = n // 2
+        if all(_title_variant(parts[i], parts[h + i]) for i in range(h)):
+            return ": ".join(parts[:h]).strip()
+    # 3) duplicated-subtitle: the subtitle (parts[1]) recurs in a later clause
+    #    (verbatim, restated, or as a trailing "...; <subtitle>") -> keep title:subtitle
+    if n >= 3:
+        sub = parts[1]
+        for j in range(2, n):
+            if _title_variant(parts[j], sub) or _norm_clause(sub) in _norm_clause(parts[j]):
+                return ": ".join(parts[:2]).strip()
+    return ": ".join(parts).strip(": ").strip()
 
 
 def parse_source(source, fallback_year=""):

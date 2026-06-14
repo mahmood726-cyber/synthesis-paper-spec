@@ -118,10 +118,11 @@ meta-regression (k=4 — overfit), subgroup forest (one trial per subgroup) and
 Baujat/influence (I²=0 — no heterogeneity to attribute) — and says so in the PDF.
 The figure PNGs for the JAK-RA sample are in `examples/figures/`.
 
-**Known data note (JAK-RA):** the dashboard narrative says "2,228 analysed
-participants" but the four trials' analysed arms sum to **2,728**. The PDF uses the
-verifiable arm-sum and the build logs a `[WARN]` — an example of the
-data-integrity surfacing described in [`SPEC.md` §4.4](SPEC.md).
+**Known data note (JAK-RA) — resolved:** the dashboard narrative originally said
+"2,228 analysed participants", a typo; the four trials' analysed arms
+(241+120, 487+488, 221+221, 475+475) sum to **2,728**. The narrative has now been
+corrected to 2,728 (the value the PDF already used from the per-arm data). The
+participant-N cross-check that surfaced this is described in [`SPEC.md` §4.4](SPEC.md).
 
 ---
 

@@ -238,3 +238,50 @@ def test_compose_only_lists_supported_figures():
     for key in spec["_supported"]:
         assert key in spec["figure_captions"]
     assert "3.40" in spec["_annotations"]["forest"]
+
+
+# --- title de-stutter (OJS duplicated-subtitle data-entry artefact) -----------
+
+def test_dedupe_title_collapses_duplicated_subtitle():
+    from metapaper import ojs
+    cases = {
+        # exact half-repeat
+        "A: B: A: B": "A: B",
+        # adjacent verbatim repeat (already handled historically)
+        "T: Sub:  Sub": "T: Sub",
+        # restated/abbreviated tail (drop "Among Priority Populations")
+        ("Effectiveness of HIV Self-Testing Among Priority Populations in Sub-Saharan "
+         "Africa: Evidence from a Systematic Review and Meta-analysis: Effectiveness of "
+         "HIV Self-Testing in Sub-Saharan Africa: Evidence from a Systematic Review and "
+         "Meta-analysis"):
+            ("Effectiveness of HIV Self-Testing Among Priority Populations in Sub-Saharan "
+             "Africa: Evidence from a Systematic Review and Meta-analysis"),
+        # "...; <subtitle>" trailing-clause variant (AGYW abbreviation)
+        ("HIV Testing Services Uptake Among Adolescent Girls and Young Women in "
+         "Sub-Saharan Africa: A Systematic Review and Meta-Analysis: HIV Testing Services "
+         "Uptake Among AGYW; A Systematic Review and Meta-Analysis"):
+            ("HIV Testing Services Uptake Among Adolescent Girls and Young Women in "
+             "Sub-Saharan Africa: A Systematic Review and Meta-Analysis"),
+        # empty-part artefact "(2025)::  Sub"
+        ("Transcatheter Treatment for Severe Symptomatic Tricuspid Regurgitation: A Rapid "
+         "Meta-Analysis of Randomised Evidence (2025):  A Rapid Meta-Analysis of "
+         "Randomised Evidence (2025)"):
+            ("Transcatheter Treatment for Severe Symptomatic Tricuspid Regurgitation: A "
+             "Rapid Meta-Analysis of Randomised Evidence (2025)"),
+    }
+    for raw, want in cases.items():
+        assert ojs._dedupe_title(raw) == want
+
+
+def test_dedupe_title_preserves_legitimate_titles():
+    from metapaper import ojs
+    # a genuine multi-part title whose clauses do NOT recur must be untouched
+    keep = [
+        "Sotagliflozin SGLT1/2i: A Transparent Living Meta-Analysis v13",
+        "Rigorous Bivariate Synthesis of Benefit-Risk Profiles for Direct Oral "
+        "Anticoagulants in Atrial Fibrillation",
+        "JAK Inhibitors in Rheumatoid Arthritis: Living Meta-Analysis",
+        "Diabetes Care: Evidence and Practice: Future Directions",
+    ]
+    for t in keep:
+        assert ojs._dedupe_title(t) == t
